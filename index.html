@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Minha rotina semanal</title>
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f7f7f5;
+    --bg-tertiary: #f1efe8;
+    --text-primary: #2c2c2a;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --border-tertiary: rgba(0,0,0,0.1);
+    --border-secondary: rgba(0,0,0,0.18);
+    --border-danger: #a32d2d;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1f1f1e;
+      --bg-secondary: #2a2a28;
+      --bg-tertiary: #18181a;
+      --text-primary: #f1efe8;
+      --text-secondary: #b4b2a9;
+      --text-tertiary: #888780;
+      --border-tertiary: rgba(255,255,255,0.12);
+      --border-secondary: rgba(255,255,255,0.2);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 24px 16px;
+    line-height: 1.5;
+    font-size: 16px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  button {
+    font-family: inherit;
+    background: transparent;
+    border: 0.5px solid var(--border-secondary);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: var(--bg-secondary); }
+  button:active { transform: scale(0.98); }
+  input, select {
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    height: 36px;
+  }
+  input:focus, select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(83,74,183,0.3);
+  }
+  h1, h2, h3 { font-weight: 500; margin: 0; }
+  .sortable-ghost { opacity: 0.4; }
+  .sortable-drag { opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="container">
+<div style="padding: 1rem 0;">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <div style="font-size: 22px; font-weight: 500;">Minha rotina semanal</div>
+      <div id="week-label" style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Semana A · rotação automática</div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button id="btn-prev" style="font-size: 13px;">← Anterior</button>
+      <button id="btn-next" style="font-size: 13px;">Próxima →</button>
+      <button id="btn-reset" style="font-size: 13px;">Resetar</button>
+      <button id="btn-export" style="font-size: 13px;" title="Exportar dados em JSON">⤓ Backup</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1.5rem;">
+    <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem;">
+      <div style="font-size: 13px; color: var(--text-secondary);">Estudo total</div>
+      <div id="m-estudo" style="font-size: 24px; font-weight: 500; margin-top: 4px;">0h</div>
+    </div>
+    <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem;">
+      <div style="font-size: 13px; color: var(--text-secondary);">Trabalho</div>
+      <div id="m-trabalho" style="font-size: 24px; font-weight: 500; margin-top: 4px;">0h</div>
+    </div>
+    <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem;">
+      <div style="font-size: 13px; color: var(--text-secondary);">Treino</div>
+      <div id="m-treino" style="font-size: 24px; font-weight: 500; margin-top: 4px;">0h</div>
+    </div>
+    <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem;">
+      <div style="font-size: 13px; color: var(--text-secondary);">Inglês</div>
+      <div id="m-ingles" style="font-size: 24px; font-weight: 500; margin-top: 4px;">0h</div>
+    </div>
+  </div>
+
+  <!-- KANBAN DIÁRIO -->
+  <div style="background: var(--bg-primary); border: 0.5px solid var(--border-tertiary); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <div style="font-size: 16px; font-weight: 500;">Kanban diário</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Preencher após o alongamento da manhã · arraste cards entre colunas</div>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <span id="kanban-data" style="font-size: 12px; color: var(--text-secondary);"></span>
+        <button id="kanban-novo-dia" style="padding: 4px 10px; font-size: 12px;">Novo dia</button>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+      <input id="card-input" type="text" placeholder="Nova tarefa do dia..." style="flex: 1; min-width: 180px;" />
+      <select id="card-coluna" style="width: 130px;">
+        <option value="todo" selected>A fazer</option>
+        <option value="doing">Em andamento</option>
+        <option value="done">Concluído</option>
+        <option value="blocked">Bloqueado</option>
+      </select>
+      <button id="card-add" style="padding: 6px 16px; font-size: 13px;">Adicionar</button>
+    </div>
+    <div id="kanban-board" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;"></div>
+    <div style="margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--border-tertiary);">
+      <div id="kanban-progresso" style="font-size: 12px; color: var(--text-secondary);">0 de 0 concluídas</div>
+    </div>
+  </div>
+
+  <!-- DEMANDAS URGENTES -->
+  <div style="background: var(--bg-primary); border: 0.5px solid var(--border-tertiary); border-left: 3px solid var(--border-danger); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <div>
+        <div style="font-size: 16px; font-weight: 500;">Demandas urgentes</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Tarefas que sobrepõem a rotina</div>
+      </div>
+      <div id="urgentes-counter" style="font-size: 12px; color: var(--text-secondary);">0 ativas</div>
+    </div>
+    <div id="urgentes-list" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;"></div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <input id="urg-input" type="text" placeholder="Ex: Entregar projeto X até quinta" style="flex: 1; min-width: 200px;" />
+      <select id="urg-prio" style="width: 120px;">
+        <option value="alta">Alta</option>
+        <option value="media" selected>Média</option>
+        <option value="baixa">Baixa</option>
+      </select>
+      <button id="urg-add" style="padding: 6px 16px; font-size: 13px;">Adicionar</button>
+    </div>
+  </div>
+
+  <!-- PRIORIDADES DE LONGO PRAZO -->
+  <div style="background: var(--bg-primary); border: 0.5px solid var(--border-tertiary); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <div style="font-size: 16px; font-weight: 500;">Prioridades de longo prazo</div>
+      <div style="font-size: 12px; color: var(--text-secondary);">arraste para reordenar</div>
+    </div>
+    <div id="prioridades-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+  </div>
+
+  <div id="agenda" style="display: flex; flex-direction: column; gap: 16px;"></div>
+
+  <div style="margin-top: 1.5rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary);">
+    💾 <strong>Seus dados são salvos automaticamente neste navegador.</strong> Use o botão "⤓ Backup" para exportar um JSON e guardar como segurança. Para abrir em outro dispositivo, importe o JSON exportado.
+    <input type="file" id="import-input" accept=".json" style="display:none" />
+    <button id="btn-import" style="margin-left: 8px; padding: 4px 10px; font-size: 12px;">⤒ Importar backup</button>
+  </div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+(function(){
+  const dias = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+
+  const cores = {
+    'Acordar/manhã':       { bg:'#F1EFE8', fg:'#2C2C2A', border:'#B4B2A9' },
+    'Refeição':            { bg:'#FAEEDA', fg:'#412402', border:'#EF9F27' },
+    'Deslocamento':        { bg:'#F1EFE8', fg:'#444441', border:'#888780' },
+    'Trabalho':            { bg:'#E6F1FB', fg:'#042C53', border:'#185FA5' },
+    'Treino':              { bg:'#FAECE7', fg:'#4A1B0C', border:'#D85A30' },
+    'Estudo faculdade':    { bg:'#EEEDFE', fg:'#26215C', border:'#534AB7' },
+    'Estudo concurso':     { bg:'#FBEAF0', fg:'#4B1528', border:'#D4537E' },
+    'Leitura':             { bg:'#E1F5EE', fg:'#04342C', border:'#0F6E56' },
+    'Projeto social':      { bg:'#EAF3DE', fg:'#173404', border:'#639922' },
+    'Inglês':              { bg:'#E6F1FB', fg:'#0C447C', border:'#378ADD' },
+    'Livre':               { bg:'#F1EFE8', fg:'#5F5E5A', border:'#D3D1C7' },
+    'Dormir':              { bg:'#F1EFE8', fg:'#444441', border:'#B4B2A9' }
+  };
+
+  const corPrio = {
+    alta:  { bg:'#FCEBEB', fg:'#791F1F', border:'#A32D2D', label:'Alta' },
+    media: { bg:'#FAEEDA', fg:'#633806', border:'#BA7517', label:'Média' },
+    baixa: { bg:'#EAF3DE', fg:'#27500A', border:'#3B6D11', label:'Baixa' }
+  };
+
+  const colunas = [
+    { id:'todo',    label:'A fazer',      bg:'#F1EFE8', fg:'#2C2C2A', border:'#888780' },
+    { id:'doing',   label:'Em andamento', bg:'#FAEEDA', fg:'#633806', border:'#BA7517' },
+    { id:'done',    label:'Concluído',    bg:'#EAF3DE', fg:'#27500A', border:'#3B6D11' },
+    { id:'blocked', label:'Bloqueado',    bg:'#FCEBEB', fg:'#791F1F', border:'#A32D2D' }
+  ];
+
+  function gerarSemana(variante){
+    const A = variante === 'A';
+    const bloco = (h, d, t, n) => ({h,d,t,n});
+    const seg = [
+      bloco('08:00', 60, 'Acordar/manhã', 'Acordar, alongar, preencher kanban do dia'),
+      bloco('09:00', A?180:150, 'Estudo faculdade', A?'Programação · foco profundo':'Programação · revisão + prática'),
+      bloco(A?'12:00':'11:30', 60, 'Refeição', 'Almoço'),
+      bloco(A?'13:00':'12:30', 90, 'Treino', 'Musculação'),
+      bloco(A?'14:30':'14:00', A?60:90, 'Deslocamento', 'Ida ao trabalho'),
+      bloco('15:30', 90, 'Trabalho', 'Bloco 1'),
+      bloco('17:00', 60, 'Deslocamento', 'Volta para casa'),
+      bloco('18:00', 60, 'Refeição', 'Jantar'),
+      bloco('19:00', 90, 'Trabalho', 'Bloco 2'),
+      bloco('20:30', A?60:90, 'Estudo concurso', A?'PDF · teoria':'Questões · revisão'),
+      bloco(A?'21:30':'22:00', 30, 'Leitura', '30 min de leitura'),
+      bloco(A?'22:00':'22:30', 90, 'Livre', 'Tempo pessoal / descanso')
+    ];
+    const ter = [
+      bloco('08:00', 60, 'Acordar/manhã', 'Acordar, alongar, preencher kanban do dia'),
+      bloco('09:00', A?180:210, 'Estudo concurso', A?'PDF + questões · foco profundo':'Questões · maratona'),
+      bloco(A?'12:00':'12:30', 60, 'Refeição', 'Almoço'),
+      bloco('13:00', 90, 'Treino', 'Musculação'),
+      bloco('14:30', 100, 'Deslocamento', 'Ida ao trabalho (sai 15:10)'),
+      bloco('16:10', 50, 'Trabalho', 'Bloco único'),
+      bloco('17:00', 60, 'Deslocamento', 'Volta para casa'),
+      bloco('18:00', 60, 'Refeição', 'Jantar'),
+      bloco('19:00', 120, 'Projeto social', 'Cultura de Campeões'),
+      bloco('21:00', A?90:60, 'Estudo faculdade', A?'Projeto prático':'Exercícios'),
+      bloco(A?'22:30':'22:00', 30, 'Leitura', '30 min de leitura'),
+      bloco(A?'23:00':'22:30', 60, 'Livre', 'Tempo pessoal')
+    ];
+    const qua = [
+      bloco('08:00', 60, 'Acordar/manhã', 'Acordar, alongar, preencher kanban do dia'),
+      bloco('09:00', A?150:180, 'Estudo concurso', A?'Questões · simulado':'PDF · teoria nova'),
+      bloco(A?'11:30':'12:00', 60, 'Refeição', 'Almoço'),
+      bloco(A?'12:30':'13:00', 90, 'Treino', 'Musculação'),
+      bloco(A?'14:00':'14:30', A?90:60, 'Deslocamento', 'Ida ao trabalho'),
+      bloco('15:30', 90, 'Trabalho', 'Bloco 1'),
+      bloco('17:00', 60, 'Deslocamento', 'Volta para casa'),
+      bloco('18:00', 60, 'Refeição', 'Jantar'),
+      bloco('19:00', 90, 'Trabalho', 'Bloco 2'),
+      bloco('20:30', A?90:60, 'Estudo faculdade', A?'Programação · prática':'Programação · revisão'),
+      bloco(A?'22:00':'21:30', 30, 'Leitura', '30 min de leitura'),
+      bloco(A?'22:30':'22:00', 90, 'Livre', 'Tempo pessoal')
+    ];
+    const qui = [
+      bloco('08:00', 60, 'Acordar/manhã', 'Acordar, alongar, preencher kanban do dia'),
+      bloco('09:00', A?210:180, 'Estudo faculdade', A?'Programação · projeto longo':'Programação · estudo dirigido'),
+      bloco(A?'12:30':'12:00', 60, 'Refeição', 'Almoço'),
+      bloco('13:00', 90, 'Treino', 'Musculação'),
+      bloco('14:30', 100, 'Deslocamento', 'Ida ao trabalho'),
+      bloco('16:10', 50, 'Trabalho', 'Bloco único'),
+      bloco('17:00', 60, 'Deslocamento', 'Volta para casa'),
+      bloco('18:00', 60, 'Refeição', 'Jantar'),
+      bloco('19:00', 120, 'Projeto social', 'Cultura de Campeões'),
+      bloco('21:00', A?60:90, 'Estudo concurso', A?'Questões':'PDF + resumo'),
+      bloco(A?'22:00':'22:30', 30, 'Leitura', '30 min de leitura'),
+      bloco(A?'22:30':'23:00', 60, 'Livre', 'Tempo pessoal')
+    ];
+    const sex = [
+      bloco('08:00', 60, 'Acordar/manhã', 'Acordar, alongar, preencher kanban do dia'),
+      bloco('09:00', A?180:210, 'Estudo faculdade', A?'Programação · foco profundo':'Programação · projeto'),
+      bloco(A?'12:00':'12:30', 60, 'Refeição', 'Almoço'),
+      bloco('13:00', 90, 'Treino', 'Musculação'),
+      bloco('14:30', A?90:60, 'Estudo concurso', A?'Questões · revisão semanal':'PDF rápido'),
+      bloco(A?'16:00':'15:30', A?120:150, 'Livre', 'Descanso / tempo pessoal'),
+      bloco('18:00', 60, 'Refeição', 'Jantar'),
+      bloco('19:00', 90, 'Trabalho', 'Bloco único'),
+      bloco('20:30', 30, 'Leitura', '30 min de leitura'),
+      bloco('21:00', 180, 'Livre', 'Início do fim de semana')
+    ];
+    const sab = A ? [
+      bloco('09:00', 60, 'Acordar/manhã', 'Acordar tranquilo, alongar'),
+      bloco('10:00', 90, 'Inglês', 'Estudo de inglês · foco da semana'),
+      bloco('11:30', 60, 'Refeição', 'Almoço'),
+      bloco('12:30', 600, 'Livre', 'Fim de semana livre')
+    ] : [
+      bloco('09:00', 60, 'Acordar/manhã', 'Acordar tranquilo, alongar'),
+      bloco('10:00', 60, 'Livre', 'Café reforçado / tempo pessoal'),
+      bloco('11:00', 90, 'Inglês', 'Estudo de inglês · foco da semana'),
+      bloco('12:30', 60, 'Refeição', 'Almoço'),
+      bloco('13:30', 540, 'Livre', 'Fim de semana livre')
+    ];
+    const dom = [
+      bloco('09:00', 60, 'Acordar/manhã', 'Acordar tranquilo'),
+      bloco('10:00', 60, 'Refeição', 'Café reforçado'),
+      bloco('11:00', 540, 'Livre', 'Fim de semana livre'),
+      bloco('20:00', 60, 'Livre', 'Planejar a próxima semana')
+    ];
+    return { 'Segunda':seg, 'Terça':ter, 'Quarta':qua, 'Quinta':qui, 'Sexta':sex, 'Sábado':sab, 'Domingo':dom };
+  }
+
+  // Carregar estado salvo (localStorage)
+  const STORAGE_KEY = 'rotina-dashboard-v1';
+  function carregarEstado() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+  function salvarEstado() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        semanaAtual, agenda, urgentes, prioridades, kanban, kanbanData
+      }));
+    } catch (e) { console.warn('Não foi possível salvar', e); }
+  }
+
+  const salvo = carregarEstado();
+
+  let semanaAtual = salvo?.semanaAtual || 'A';
+  let agenda = salvo?.agenda || gerarSemana(semanaAtual);
+
+  let urgentes = salvo?.urgentes || [
+    { id: Date.now(), txt: 'Exemplo: Entregar trabalho da faculdade até sexta', prio: 'alta', feito: false }
+  ];
+
+  let prioridades = salvo?.prioridades || [
+    { txt:'Faculdade (programação) — prioridade nº1', cor:'#534AB7', bg:'#EEEDFE' },
+    { txt:'Estudo de concurso (PDF + questões)',      cor:'#D4537E', bg:'#FBEAF0' },
+    { txt:'Treino (musculação) — saúde inegociável',   cor:'#D85A30', bg:'#FAECE7' },
+    { txt:'Projeto social — Cultura de Campeões',      cor:'#639922', bg:'#EAF3DE' },
+    { txt:'Inglês (1h30 todo sábado)',                 cor:'#185FA5', bg:'#E6F1FB' },
+    { txt:'Leitura diária (seg–sex)',                  cor:'#0F6E56', bg:'#E1F5EE' }
+  ];
+
+  let kanban = salvo?.kanban || {
+    todo:    [{ id: Date.now()+1, txt:'Revisar lógica do projeto da faculdade' }, { id: Date.now()+2, txt:'Resolver 20 questões de concurso' }],
+    doing:   [{ id: Date.now()+3, txt:'Capítulo 4 do PDF' }],
+    done:    [],
+    blocked: []
+  };
+
+  let kanbanData = salvo?.kanbanData || new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+  document.getElementById('kanban-data').textContent = kanbanData;
+
+  document.getElementById('week-label').textContent = 'Semana '+semanaAtual+' · rotação automática';
+
+  function renderKanban(){
+    const board = document.getElementById('kanban-board');
+    board.innerHTML = '';
+    colunas.forEach(col => {
+      const colDiv = document.createElement('div');
+      colDiv.style.cssText = 'background:'+col.bg+'; border-radius:var(--radius-md); padding:8px; min-height:80px; display:flex; flex-direction:column;';
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:4px 6px 8px; font-size:12px; font-weight:500; color:'+col.fg+';';
+      head.innerHTML = '<span>'+col.label+'</span><span style="font-size:11px; opacity:0.7;">'+kanban[col.id].length+'</span>';
+      colDiv.appendChild(head);
+      const cardList = document.createElement('div');
+      cardList.style.cssText = 'display:flex; flex-direction:column; gap:6px; min-height:40px; flex:1;';
+      cardList.dataset.colId = col.id;
+      kanban[col.id].forEach(card => {
+        const cardEl = document.createElement('div');
+        cardEl.style.cssText = 'background:white; border:0.5px solid '+col.border+'; border-left:2px solid '+col.border+'; border-radius:var(--radius-md); padding:8px 10px; font-size:13px; color:'+col.fg+'; cursor:grab; display:flex; justify-content:space-between; align-items:flex-start; gap:6px;';
+        cardEl.dataset.cardId = card.id;
+        const txt = document.createElement('span');
+        txt.style.cssText = 'flex:1; line-height:1.4;';
+        txt.textContent = card.txt;
+        if (col.id === 'done') txt.style.textDecoration = 'line-through';
+        txt.addEventListener('click', () => {
+          const novo = prompt('Editar tarefa:', card.txt);
+          if (novo !== null && novo.trim() !== '') { card.txt = novo.trim(); renderKanban(); salvarEstado(); }
+        });
+        const del = document.createElement('button');
+        del.textContent = '×';
+        del.style.cssText = 'padding:0 6px; min-width:auto; font-size:14px; line-height:1; color:'+col.fg+'; opacity:0.5; background:transparent; border:none;';
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          kanban[col.id] = kanban[col.id].filter(c => c.id !== card.id);
+          renderKanban(); salvarEstado();
+        });
+        cardEl.appendChild(txt);
+        cardEl.appendChild(del);
+        cardList.appendChild(cardEl);
+      });
+      colDiv.appendChild(cardList);
+      board.appendChild(colDiv);
+      if (window.Sortable) {
+        Sortable.create(cardList, {
+          group: 'kanban',
+          animation: 150,
+          ghostClass: 'sortable-ghost',
+          onEnd: function(evt){
+            const fromCol = evt.from.dataset.colId;
+            const toCol = evt.to.dataset.colId;
+            const cardId = parseInt(evt.item.dataset.cardId);
+            const cardObj = kanban[fromCol].find(c => c.id === cardId);
+            if (!cardObj) return;
+            kanban[fromCol] = kanban[fromCol].filter(c => c.id !== cardId);
+            kanban[toCol].splice(evt.newIndex, 0, cardObj);
+            renderKanban(); salvarEstado();
+          }
+        });
+      }
+    });
+    const total = colunas.reduce((s, c) => s + kanban[c.id].length, 0);
+    const feitas = kanban.done.length;
+    document.getElementById('kanban-progresso').textContent = feitas + ' de ' + total + (total === 1 ? ' tarefa concluída' : ' tarefas concluídas');
+  }
+
+  document.getElementById('card-add').addEventListener('click', () => {
+    const inp = document.getElementById('card-input');
+    const col = document.getElementById('card-coluna').value;
+    const txt = inp.value.trim();
+    if (txt === '') return;
+    kanban[col].push({ id: Date.now(), txt });
+    inp.value = '';
+    renderKanban(); salvarEstado();
+  });
+  document.getElementById('card-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('card-add').click();
+  });
+  document.getElementById('kanban-novo-dia').addEventListener('click', () => {
+    if (confirm('Iniciar um novo dia? As tarefas atuais serão limpas (mantendo apenas as que estão "Em andamento" e "Bloqueado").')) {
+      kanban = { todo: [], doing: kanban.doing, done: [], blocked: kanban.blocked };
+      kanbanData = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+      document.getElementById('kanban-data').textContent = kanbanData;
+      renderKanban(); salvarEstado();
+    }
+  });
+
+  function renderUrgentes(){
+    const c = document.getElementById('urgentes-list');
+    c.innerHTML = '';
+    const ativas = urgentes.filter(u => !u.feito).length;
+    document.getElementById('urgentes-counter').textContent = ativas + (ativas === 1 ? ' ativa' : ' ativas');
+    if (urgentes.length === 0) {
+      c.innerHTML = '<div style="font-size:13px; color:var(--text-tertiary); padding:8px 0; font-style:italic;">Nenhuma demanda urgente.</div>';
+      return;
+    }
+    const ordemPrio = { alta: 0, media: 1, baixa: 2 };
+    const ordenadas = [...urgentes].sort((a, b) => {
+      if (a.feito !== b.feito) return a.feito ? 1 : -1;
+      return ordemPrio[a.prio] - ordemPrio[b.prio];
+    });
+    ordenadas.forEach(u => {
+      const cor = corPrio[u.prio];
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:10px 12px; background:'+(u.feito?'#F1EFE8':cor.bg)+'; border-left:3px solid '+(u.feito?'#B4B2A9':cor.border)+'; border-radius:0 var(--radius-md) var(--radius-md) 0; opacity:'+(u.feito?'0.55':'1')+';';
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = u.feito;
+      check.style.cssText = 'width:16px; height:16px; cursor:pointer; accent-color:'+cor.border+';';
+      check.addEventListener('change', () => { u.feito = check.checked; renderUrgentes(); salvarEstado(); });
+      const badge = document.createElement('span');
+      badge.style.cssText = 'font-size:11px; font-weight:500; padding:2px 8px; background:'+cor.border+'; color:white; border-radius:var(--radius-md); text-transform:uppercase; letter-spacing:0.3px;';
+      badge.textContent = cor.label;
+      const txt = document.createElement('span');
+      txt.style.cssText = 'flex:1; font-size:14px; color:'+(u.feito?'#5F5E5A':cor.fg)+'; '+(u.feito?'text-decoration:line-through;':'')+' cursor:text;';
+      txt.textContent = u.txt;
+      txt.addEventListener('click', () => {
+        const novo = prompt('Editar demanda:', u.txt);
+        if (novo !== null && novo.trim() !== '') { u.txt = novo.trim(); renderUrgentes(); salvarEstado(); }
+      });
+      const ciclar = document.createElement('button');
+      ciclar.textContent = '⇅';
+      ciclar.style.cssText = 'padding:4px 8px; font-size:12px; min-width:auto;';
+      ciclar.addEventListener('click', () => {
+        u.prio = u.prio === 'alta' ? 'media' : (u.prio === 'media' ? 'baixa' : 'alta');
+        renderUrgentes(); salvarEstado();
+      });
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.style.cssText = 'padding:4px 8px; font-size:12px; min-width:auto; color:var(--border-danger);';
+      del.addEventListener('click', () => {
+        urgentes = urgentes.filter(x => x.id !== u.id);
+        renderUrgentes(); salvarEstado();
+      });
+      row.appendChild(check);
+      row.appendChild(badge);
+      row.appendChild(txt);
+      row.appendChild(ciclar);
+      row.appendChild(del);
+      c.appendChild(row);
+    });
+  }
+
+  document.getElementById('urg-add').addEventListener('click', () => {
+    const inp = document.getElementById('urg-input');
+    const prio = document.getElementById('urg-prio').value;
+    const txt = inp.value.trim();
+    if (txt === '') return;
+    urgentes.push({ id: Date.now(), txt, prio, feito: false });
+    inp.value = '';
+    renderUrgentes(); salvarEstado();
+  });
+  document.getElementById('urg-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('urg-add').click();
+  });
+
+  function renderPrioridades(){
+    const c = document.getElementById('prioridades-list');
+    c.innerHTML = '';
+    prioridades.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex; align-items:center; gap:12px; padding:8px 12px; background:'+p.bg+'; border-radius:var(--radius-md); cursor:grab;';
+      row.innerHTML = '<span style="font-weight:500; font-size:13px; color:'+p.cor+'; min-width:18px;">'+(i+1)+'</span>'+
+        '<span style="font-size:14px; color:'+p.cor+';">'+p.txt+'</span>';
+      c.appendChild(row);
+    });
+    if (window.Sortable) {
+      Sortable.create(c, {
+        animation: 150,
+        onEnd: function(evt){
+          const moved = prioridades.splice(evt.oldIndex, 1)[0];
+          prioridades.splice(evt.newIndex, 0, moved);
+          renderPrioridades(); salvarEstado();
+        }
+      });
+    }
+  }
+
+  function calcularMetricas(){
+    let estudo=0, trabalho=0, treino=0, ingles=0;
+    Object.values(agenda).forEach(dia => {
+      dia.forEach(b => {
+        if (b.t === 'Estudo faculdade' || b.t === 'Estudo concurso') estudo += b.d;
+        if (b.t === 'Trabalho') trabalho += b.d;
+        if (b.t === 'Treino') treino += b.d;
+        if (b.t === 'Inglês') ingles += b.d;
+      });
+    });
+    document.getElementById('m-estudo').textContent   = (estudo/60).toFixed(1) + 'h';
+    document.getElementById('m-trabalho').textContent = (trabalho/60).toFixed(1) + 'h';
+    document.getElementById('m-treino').textContent   = (treino/60).toFixed(1) + 'h';
+    document.getElementById('m-ingles').textContent   = (ingles/60).toFixed(1) + 'h';
+  }
+
+  function fimHora(h, d){
+    const [hh,mm] = h.split(':').map(Number);
+    const total = hh*60 + mm + d;
+    const fh = String(Math.floor(total/60)).padStart(2,'0');
+    const fm = String(total%60).padStart(2,'0');
+    return fh+':'+fm;
+  }
+
+  function renderAgenda(){
+    const root = document.getElementById('agenda');
+    root.innerHTML = '';
+    dias.forEach(dia => {
+      const blocos = agenda[dia];
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'background:var(--bg-primary); border:0.5px solid var(--border-tertiary); border-radius:var(--radius-lg); padding:1rem 1.25rem;';
+      const isDom = (dia === 'Domingo');
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;';
+      header.innerHTML = '<div style="font-size:16px; font-weight:500;">'+dia+'</div>'+
+        '<div style="font-size:12px; color:var(--text-secondary);">'+(isDom?'Livre':'Rotina '+semanaAtual)+'</div>';
+      wrap.appendChild(header);
+      const lista = document.createElement('div');
+      lista.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
+      blocos.forEach((b, idx) => {
+        const c = cores[b.t] || cores['Livre'];
+        const row = document.createElement('div');
+        row.style.cssText = 'display:grid; grid-template-columns:90px 1fr auto; gap:12px; align-items:center; padding:8px 12px; background:'+c.bg+'; border-left:3px solid '+c.border+'; border-radius:0 var(--radius-md) var(--radius-md) 0;';
+        const horario = document.createElement('div');
+        horario.style.cssText = 'font-size:13px; font-weight:500; color:'+c.fg+'; font-family:var(--font-mono);';
+        horario.textContent = b.h + '–' + fimHora(b.h, b.d);
+        const conteudo = document.createElement('div');
+        conteudo.style.cssText = 'min-width:0;';
+        conteudo.innerHTML =
+          '<div style="font-size:14px; font-weight:500; color:'+c.fg+';" data-edit="tipo" data-dia="'+dia+'" data-idx="'+idx+'">'+b.t+'</div>'+
+          (b.n ? '<div style="font-size:12px; color:'+c.fg+'; opacity:0.75;" data-edit="nota" data-dia="'+dia+'" data-idx="'+idx+'">'+b.n+'</div>' : '');
+        const dur = document.createElement('div');
+        dur.style.cssText = 'font-size:12px; color:'+c.fg+'; opacity:0.75;';
+        dur.textContent = b.d>=60 ? (Math.floor(b.d/60)+'h'+(b.d%60?(' '+(b.d%60)+'min'):'')) : (b.d+'min');
+        row.appendChild(horario);
+        row.appendChild(conteudo);
+        row.appendChild(dur);
+        lista.appendChild(row);
+      });
+      wrap.appendChild(lista);
+      root.appendChild(wrap);
+    });
+    document.querySelectorAll('[data-edit]').forEach(el => {
+      el.style.cursor = 'text';
+      el.addEventListener('click', function(){
+        const novoTexto = prompt('Editar:', el.textContent);
+        if (novoTexto !== null && novoTexto.trim() !== '') {
+          const dia = el.dataset.dia;
+          const idx = parseInt(el.dataset.idx);
+          if (el.dataset.edit === 'tipo') agenda[dia][idx].t = novoTexto;
+          else agenda[dia][idx].n = novoTexto;
+          renderAgenda(); calcularMetricas(); salvarEstado();
+        }
+      });
+    });
+  }
+
+  function alternarSemana(){
+    semanaAtual = (semanaAtual === 'A') ? 'B' : 'A';
+    agenda = gerarSemana(semanaAtual);
+    document.getElementById('week-label').textContent = 'Semana '+semanaAtual+' · rotação automática';
+    renderAgenda(); calcularMetricas(); salvarEstado();
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', alternarSemana);
+  document.getElementById('btn-next').addEventListener('click', alternarSemana);
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (!confirm('Resetar a rotina para o padrão da Semana A? (suas demandas urgentes e kanban serão mantidos)')) return;
+    semanaAtual = 'A';
+    agenda = gerarSemana('A');
+    document.getElementById('week-label').textContent = 'Semana A · rotação automática';
+    renderAgenda(); calcularMetricas(); salvarEstado();
+  });
+
+  // Backup / restore
+  document.getElementById('btn-export').addEventListener('click', () => {
+    const dados = JSON.stringify({ semanaAtual, agenda, urgentes, prioridades, kanban, kanbanData }, null, 2);
+    const blob = new Blob([dados], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rotina-backup-' + new Date().toISOString().split('T')[0] + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btn-import').addEventListener('click', () => {
+    document.getElementById('import-input').click();
+  });
+  document.getElementById('import-input').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const dados = JSON.parse(ev.target.result);
+        if (dados.semanaAtual) semanaAtual = dados.semanaAtual;
+        if (dados.agenda) agenda = dados.agenda;
+        if (dados.urgentes) urgentes = dados.urgentes;
+        if (dados.prioridades) prioridades = dados.prioridades;
+        if (dados.kanban) kanban = dados.kanban;
+        if (dados.kanbanData) {
+          kanbanData = dados.kanbanData;
+          document.getElementById('kanban-data').textContent = kanbanData;
+        }
+        document.getElementById('week-label').textContent = 'Semana '+semanaAtual+' · rotação automática';
+        renderKanban(); renderUrgentes(); renderPrioridades(); renderAgenda(); calcularMetricas();
+        salvarEstado();
+        alert('Backup importado com sucesso!');
+      } catch (err) {
+        alert('Erro ao importar: arquivo inválido.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  renderKanban();
+  renderUrgentes();
+  renderPrioridades();
+  renderAgenda();
+  calcularMetricas();
+})();
+</script>
+</body>
+</html>
